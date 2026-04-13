@@ -1,0 +1,12 @@
+bind_host = "127.0.0.1"
+port = 3417
+server_version = "5.7.0-fydb-stress"
+connect_timeout_ms = 5000
+lock_wait_timeout_ms = 3000
+tls_enabled = false
+catalog_snapshot_path = "./var/stress/catalog.toml"
+redo_log_path = "./var/stress/redo.log"
+undo_log_path = "./var/stress/undo.log"
+checkpoint_after_transactions = 1000000
+slow_query_threshold_ms = 100
+max_connections = 64

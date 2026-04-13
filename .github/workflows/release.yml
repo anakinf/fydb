@@ -1,0 +1,140 @@
+name: Release
+
+# Trigger: push a tag like v0.1.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+            ext: ""
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive: tar.gz
+            ext: ""
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+            ext: ".exe"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: release-${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: release-${{ runner.os }}-cargo-
+
+      - name: Build release binaries
+        run: cargo build --release --target ${{ matrix.target }} -p fydb-server -p fydb-cli -p fydb-setup
+
+      - name: Prepare package (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          DIR="fydb-${TAG}-${{ matrix.target }}"
+          mkdir -p "$DIR"
+          cp target/${{ matrix.target }}/release/fydb-server "$DIR/"
+          cp target/${{ matrix.target }}/release/fydb-cli "$DIR/"
+          cp target/${{ matrix.target }}/release/fydb-setup "$DIR/"
+          cp README.md "$DIR/"
+          cp config/server.toml.example "$DIR/"
+          chmod +x "$DIR"/fydb-*
+          tar czf "${DIR}.tar.gz" "$DIR"
+          echo "ASSET=${DIR}.tar.gz" >> $GITHUB_ENV
+
+      - name: Prepare package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $dir = "fydb-${tag}-${{ matrix.target }}"
+          New-Item -ItemType Directory -Path $dir
+          Copy-Item "target\${{ matrix.target }}\release\fydb-server.exe" "$dir\"
+          Copy-Item "target\${{ matrix.target }}\release\fydb-cli.exe" "$dir\"
+          Copy-Item "target\${{ matrix.target }}\release\fydb-setup.exe" "$dir\"
+          Copy-Item "README.md" "$dir\"
+          Copy-Item "config\server.toml.example" "$dir\"
+          Compress-Archive -Path "$dir\*" -DestinationPath "${dir}.zip"
+          echo "ASSET=${dir}.zip" >> $env:GITHUB_ENV
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fydb-${{ matrix.target }}
+          path: ${{ env.ASSET }}
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: artifacts/**/*
+          body: |
+            ## Installation
+
+            ### Quick Start (macOS / Linux)
+            ```bash
+            # Download and extract
+            tar xzf fydb-${{ github.ref_name }}-<target>.tar.gz
+            cd fydb-${{ github.ref_name }}-<target>
+
+            # Run the interactive setup wizard
+            ./fydb-setup
+            ```
+
+            ### Quick Start (Windows)
+            ```powershell
+            # Extract the .zip file, then open PowerShell in the extracted folder:
+            .\fydb-setup.exe
+            ```
+
+            ### Supported Platforms
+            | File | Platform |
+            |------|----------|
+            | `fydb-*-x86_64-unknown-linux-gnu.tar.gz` | Linux x86_64 |
+            | `fydb-*-aarch64-apple-darwin.tar.gz` | macOS Apple Silicon (M1+) |
+            | `fydb-*-x86_64-pc-windows-msvc.zip` | Windows x86_64 |
+
+            ### From Source
+            ```bash
+            git clone https://github.com/anakinf/fydb.git
+            cd fydb
+            cargo build --release -p fydb-server -p fydb-cli -p fydb-setup
+            ./target/release/fydb-setup
+            ```

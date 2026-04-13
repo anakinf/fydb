@@ -1,0 +1,16 @@
+[package]
+name = "fydb-setup"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Interactive setup wizard for FYDB database server"
+
+[[bin]]
+name = "fydb-setup"
+path = "src/main.rs"
+
+[dependencies]
+fydb-common = { path = "../fydb-common" }
+fydb-storage = { path = "../fydb-storage" }
+toml = { workspace = true }
+serde = { workspace = true }

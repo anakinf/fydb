@@ -1,0 +1,12 @@
+[package]
+name = "fydb-protocol"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bitflags = { workspace = true }
+bytes = { workspace = true }
+fydb-common = { path = "../fydb-common" }
+rand = { workspace = true }
+sha1 = { workspace = true }
+tokio = { workspace = true }

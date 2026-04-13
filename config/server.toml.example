@@ -1,0 +1,29 @@
+bind_host = "0.0.0.0"
+port = 3306
+server_version = "5.7.0-fydb-0.1"
+connect_timeout_ms = 5000
+lock_wait_timeout_ms = 3000
+
+# TLS transport encryption (optional).
+# Set tls_enabled = true and provide paths to a PEM certificate chain and PKCS#8 private key.
+# Leave tls_enabled = false (default) for plain-text connections.
+tls_enabled = false
+# tls_cert_path = "./var/tls/server.crt"
+# tls_key_path  = "./var/tls/server.key"
+
+catalog_snapshot_path = "./var/catalog.toml"
+redo_log_path = "./var/redo.log"
+undo_log_path = "./var/undo.log"
+backup_root_path = "./var/backups"
+checkpoint_after_transactions = 8
+slow_query_threshold_ms = 1000
+
+# Maximum number of simultaneous connections (pending + authenticated).
+# Can be changed at runtime with: SET GLOBAL max_connections = N
+max_connections = 100
+
+# Default server timezone (affects NOW(), CURDATE(), CURTIME(), table timestamps, etc.).
+# Supports MySQL-style offset: "+08:00", "-05:00", "+00:00"
+# Also supports abbreviations: UTC, CST (China Standard Time, +08:00), JST, EST, PST, etc.
+# Default: "+08:00" (China Standard Time)
+default_time_zone = "+08:00"

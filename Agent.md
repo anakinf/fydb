@@ -1,0 +1,2 @@
+每次修改功能对齐文档
+和对应上mysql_client_full_test.sh

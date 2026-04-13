@@ -1,0 +1,40 @@
+# Rust build output
+/target
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python
+**/__pycache__/
+**/*.pyc
+**/*.egg-info/
+
+# Node.js
+**/node_modules/
+sdk/nodejs/package-lock.json
+
+# Java
+sdk/java/target/
+
+# .NET
+sdk/dotnet/*/bin/
+sdk/dotnet/*/obj/
+
+# Cross-compile dist output
+dist/
+
+# Runtime data (server generates on startup)
+var/
+
+# Codex / AI agent config
+.codex/
+
+# Cargo.lock is committed for binaries (keep it)
+# Cargo.lock

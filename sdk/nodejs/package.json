@@ -1,0 +1,13 @@
+{
+  "name": "@fydb/sdk",
+  "version": "0.1.0",
+  "description": "FYDB Node.js SDK",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}
